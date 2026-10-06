@@ -5,7 +5,7 @@ import '../domain/cliente_camarote.dart';
 class CamaroteFakeApi {
   final dio = Dio();
   String baseUrl =
-      'https://my-json-server.typicode.com/mass37-eng/Vascoplay-PMOB';
+      'https://my-json-server.typicode.com/keysson5/fake-api';
 
   Future<List<ClienteCamarote>> listarClientes() async {
     final response = await dio.get('$baseUrl/clientes_cadastrados');
