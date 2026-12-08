@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'cartao_provider.dart';
+import 'cotacao_screen.dart';
 import 'database_helper_cartao_presente.dart';
+import 'loja_mapa_screen.dart';
 
 void main() {
   runApp(const ComprarCartaoPresenteApp());
@@ -104,6 +108,10 @@ class _ComprarCartaoPresenteScreenState
     );
 
     await _dbHelper.insertCompra(compra);
+
+    if (!mounted) return;
+    // guarda o cartão no Provider
+    context.read<CartaoProvider>().guardar(cartao.titulo, cartao.preco);
     await _carregarHistorico();
 
     if (!mounted) return;
@@ -292,6 +300,26 @@ class _ComprarCartaoPresenteScreenState
                       ),
                     ),
 
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => const CotacaoScreen())),
+                            child: const Text('Ver cotação'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => const LojaMapaScreen())),
+                            child: const Text('Mapa'),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 28),
 
               

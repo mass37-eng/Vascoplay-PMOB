@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../lucaspreto1/cartao_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
 import '../marcosbanco1/login_screen.dart';
 
 void main() {
-  runApp(const VascoPlayApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => CartaoProvider(),
+      child: const VascoPlayApp(),
+    ),
+  );
 }
 
 class VascoPlayApp extends StatelessWidget {

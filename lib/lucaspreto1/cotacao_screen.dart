@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'api_cotacao_service.dart';
+import 'cartao_provider.dart';
 
 class CotacaoScreen extends StatefulWidget {
-
-  final double valorEmReais;
-
-  final String? tituloCartao;
-
-  const CotacaoScreen({
-    super.key,
-    this.valorEmReais = 13.98,
-    this.tituloCartao,
-  });
+  const CotacaoScreen({super.key});
 
   @override
   State<CotacaoScreen> createState() => _CotacaoScreenState();
@@ -36,6 +29,9 @@ class _CotacaoScreenState extends State<CotacaoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // lê o cartão que foi guardado no Provider
+    final cartao = context.watch<CartaoProvider>();
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -52,7 +48,7 @@ class _CotacaoScreenState extends State<CotacaoScreen> {
       ),
       body: Column(
         children: [
-          _cabecalho(),
+          _cabecalho(cartao.titulo, cartao.valor),
           Expanded(
             child: FutureBuilder<List<Cotacao>>(
               future: _futureCotacoes,
@@ -97,7 +93,7 @@ class _CotacaoScreenState extends State<CotacaoScreen> {
                   itemBuilder: (context, index) {
                     return _CotacaoTile(
                       cotacao: cotacoes[index],
-                      valorEmReais: widget.valorEmReais,
+                      valorEmReais: cartao.valor,
                     );
                   },
                 );
@@ -109,7 +105,7 @@ class _CotacaoScreenState extends State<CotacaoScreen> {
     );
   }
 
-  Widget _cabecalho() {
+  Widget _cabecalho(String titulo, double valor) {
     return Container(
       width: double.infinity,
       color: const Color(0xFF111111),
@@ -118,7 +114,7 @@ class _CotacaoScreenState extends State<CotacaoScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.tituloCartao ?? 'Cartao Presente Vasco',
+            titulo,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 16,
@@ -127,7 +123,7 @@ class _CotacaoScreenState extends State<CotacaoScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'R\$ ${widget.valorEmReais.toStringAsFixed(2)}',
+            'R\$ ${valor.toStringAsFixed(2)}',
             style: const TextStyle(
               color: Color(0xFFF5A623),
               fontSize: 28,
