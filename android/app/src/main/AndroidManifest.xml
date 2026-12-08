@@ -34,7 +34,7 @@
         <!-- Chave do Google Maps: troque pela sua (Maps SDK for Android). -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="SUA_CHAVE_GOOGLE_MAPS_AQUI"/>
+            android:value="AIzaSyDt9qM8yFBD4WERrUEiFtPRzEYM6bPpbrM"/>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
