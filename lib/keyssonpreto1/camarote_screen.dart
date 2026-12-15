@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import 'api/camarote_fake_api.dart';
 import 'api/gerador_pessoas_api.dart';
 import 'database_helper_camarotes.dart';
 import 'domain/cliente_camarote.dart';
 import 'domain/pessoa_aleatoria.dart';
+import 'mapa_estadio_screen.dart';
+import 'provider/camarote_provider.dart';
+import 'reservas_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,7 +19,12 @@ void main() async {
     systemNavigationBarColor: Colors.black,
     systemNavigationBarIconBrightness: Brightness.light,
   ));
-  runApp(const VascoApp());
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => CamaroteProvider())],
+      child: const VascoApp(),
+    ),
+  );
 }
 
 class VascoApp extends StatelessWidget {
@@ -106,6 +115,7 @@ class _CamarotesScreenState extends State<CamarotesScreen> {
     String nome = nomeController.text.trim();
     String cpf = cpfController.text.trim();
     Map<String, dynamic> plano = planos[planoSelecionado!];
+    final camaroteProvider = context.read<CamaroteProvider>();
 
     CamaroteRegistro novoRegistro = CamaroteRegistro(
       nome: nome,
@@ -116,6 +126,7 @@ class _CamarotesScreenState extends State<CamarotesScreen> {
     );
 
     await CamaroteDao.inserir(novoRegistro);
+    camaroteProvider.addReserva(novoRegistro);
 
     nomeController.clear();
     cpfController.clear();
@@ -160,6 +171,8 @@ class _CamarotesScreenState extends State<CamarotesScreen> {
                     secaoPessoasAleatorias(),
                     const SizedBox(height: 10),
                     formulario(),
+                    const SizedBox(height: 12),
+                    botoesNavegacao(),
                     if (listaRegistros.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       secaoRegistros(),
@@ -172,6 +185,55 @@ class _CamarotesScreenState extends State<CamarotesScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget botoesNavegacao() {
+    return Row(
+      children: [
+        Expanded(
+          child: botaoNavegacao(
+            icone: Icons.map,
+            texto: 'COMO CHEGAR',
+            destino: const MapaEstadioScreen(),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: botaoNavegacao(
+            icone: Icons.confirmation_number,
+            texto: 'MINHAS RESERVAS',
+            destino: const ReservasScreen(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget botaoNavegacao({
+    required IconData icone,
+    required String texto,
+    required Widget destino,
+  }) {
+    return SizedBox(
+      height: 48,
+      child: OutlinedButton.icon(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => destino),
+          );
+        },
+        icon: Icon(icone, color: Colors.black, size: 18),
+        label: Text(
+          texto,
+          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12),
+        ),
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: Colors.black, width: 2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
     );
@@ -224,14 +286,32 @@ class _CamarotesScreenState extends State<CamarotesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            plano['titulo'],
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  plano['titulo'],
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              if (context.watch<CamaroteProvider>().isReservado(plano['titulo']))
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE02020),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    'RESERVADO',
+                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           Row(
